@@ -1,0 +1,56 @@
+[project]
+name = "cloud-finops-quota-agent"
+version = "0.1.0"
+description = "Synthetic enterprise multi-agent Cloud FinOps & Quota Guardian built with Google ADK (Python)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "google-adk>=2.17.1",
+    "google-cloud-secret-manager>=2.34.0",
+    "greenlet>=3.5.6",
+    "opentelemetry-api>=1.45.2",
+    "opentelemetry-exporter-gcp-trace>=1.15.0",
+    "opentelemetry-sdk>=1.45.2",
+    "pydantic>=2.14.4",
+    "python-dotenv>=1.2.4",
+    "sqlalchemy[asyncio]>=2.1.10",
+]
+
+[project.scripts]
+finops-agent = "finops_agent.runner:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "finops_agent"
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.0",
+    "pytest-asyncio>=1.0.0",
+    "ruff>=0.14.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

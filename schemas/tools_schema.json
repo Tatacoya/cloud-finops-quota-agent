@@ -1,0 +1,2188 @@
+{
+  "list_monitored_projects": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "environment": {
+          "anyOf": [
+            {
+              "enum": [
+                "prod",
+                "staging",
+                "dev"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional tier filter: 'prod', 'staging', or 'dev'.",
+          "title": "Environment"
+        }
+      },
+      "title": "ListProjectsInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "ProjectSummary": {
+          "additionalProperties": false,
+          "properties": {
+            "project_id": {
+              "title": "Project Id",
+              "type": "string"
+            },
+            "display_name": {
+              "title": "Display Name",
+              "type": "string"
+            },
+            "environment": {
+              "enum": [
+                "prod",
+                "staging",
+                "dev"
+              ],
+              "title": "Environment",
+              "type": "string"
+            },
+            "cost_center": {
+              "title": "Cost Center",
+              "type": "string"
+            },
+            "owner_team": {
+              "title": "Owner Team",
+              "type": "string"
+            },
+            "monthly_budget_usd": {
+              "title": "Monthly Budget Usd",
+              "type": "number"
+            },
+            "mtd_spend_usd": {
+              "title": "Mtd Spend Usd",
+              "type": "number"
+            },
+            "utilization_pct": {
+              "title": "Utilization Pct",
+              "type": "number"
+            },
+            "health": {
+              "enum": [
+                "healthy",
+                "warning",
+                "critical",
+                "over_budget"
+              ],
+              "title": "Health",
+              "type": "string"
+            }
+          },
+          "required": [
+            "project_id",
+            "display_name",
+            "environment",
+            "cost_center",
+            "owner_team",
+            "monthly_budget_usd",
+            "mtd_spend_usd",
+            "utilization_pct",
+            "health"
+          ],
+          "title": "ProjectSummary",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "total_count": {
+          "title": "Total Count",
+          "type": "integer"
+        },
+        "projects": {
+          "items": {
+            "$ref": "#/$defs/ProjectSummary"
+          },
+          "title": "Projects",
+          "type": "array"
+        }
+      },
+      "required": [
+        "total_count",
+        "projects"
+      ],
+      "title": "ListProjectsOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "get_project_budget_status": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "description": "Synthetic GCP project ID (e.g., 'demo-checkout-prod').",
+          "maxLength": 63,
+          "minLength": 3,
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id"
+      ],
+      "title": "ProjectBudgetInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "environment": {
+          "enum": [
+            "prod",
+            "staging",
+            "dev"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "cost_center": {
+          "title": "Cost Center",
+          "type": "string"
+        },
+        "owner_team": {
+          "title": "Owner Team",
+          "type": "string"
+        },
+        "billing_day_of_month": {
+          "title": "Billing Day Of Month",
+          "type": "integer"
+        },
+        "days_in_month": {
+          "title": "Days In Month",
+          "type": "integer"
+        },
+        "monthly_budget_usd": {
+          "title": "Monthly Budget Usd",
+          "type": "number"
+        },
+        "mtd_spend_usd": {
+          "title": "Mtd Spend Usd",
+          "type": "number"
+        },
+        "remaining_budget_usd": {
+          "title": "Remaining Budget Usd",
+          "type": "number"
+        },
+        "utilization_pct": {
+          "title": "Utilization Pct",
+          "type": "number"
+        },
+        "daily_burn_rate_usd": {
+          "title": "Daily Burn Rate Usd",
+          "type": "number"
+        },
+        "forecasted_month_end_usd": {
+          "title": "Forecasted Month End Usd",
+          "type": "number"
+        },
+        "forecasted_utilization_pct": {
+          "title": "Forecasted Utilization Pct",
+          "type": "number"
+        },
+        "health": {
+          "enum": [
+            "healthy",
+            "warning",
+            "critical",
+            "over_budget"
+          ],
+          "title": "Health",
+          "type": "string"
+        },
+        "active_alert_thresholds_pct": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Active Alert Thresholds Pct",
+          "type": "array"
+        },
+        "breached_thresholds_pct": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Breached Thresholds Pct",
+          "type": "array"
+        },
+        "top_services_usd": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Top Services Usd",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project_id",
+        "environment",
+        "cost_center",
+        "owner_team",
+        "billing_day_of_month",
+        "days_in_month",
+        "monthly_budget_usd",
+        "mtd_spend_usd",
+        "remaining_budget_usd",
+        "utilization_pct",
+        "daily_burn_rate_usd",
+        "forecasted_month_end_usd",
+        "forecasted_utilization_pct",
+        "health",
+        "active_alert_thresholds_pct",
+        "breached_thresholds_pct",
+        "top_services_usd"
+      ],
+      "title": "BudgetStatusOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "detect_cost_anomalies": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "description": "Synthetic GCP project ID to inspect for spend spikes.",
+          "maxLength": 63,
+          "minLength": 3,
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "min_deviation_pct": {
+          "default": 20.0,
+          "description": "Minimum percentage increase over the 30-day daily baseline to report.",
+          "maximum": 1000.0,
+          "minimum": 0.0,
+          "title": "Min Deviation Pct",
+          "type": "number"
+        },
+        "max_results": {
+          "default": 10,
+          "description": "Maximum anomalies returned to keep LLM context compact.",
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Max Results",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "project_id"
+      ],
+      "title": "DetectAnomaliesInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "CostAnomalyItem": {
+          "additionalProperties": false,
+          "properties": {
+            "anomaly_id": {
+              "title": "Anomaly Id",
+              "type": "string"
+            },
+            "service": {
+              "title": "Service",
+              "type": "string"
+            },
+            "sku_category": {
+              "title": "Sku Category",
+              "type": "string"
+            },
+            "baseline_daily_usd": {
+              "title": "Baseline Daily Usd",
+              "type": "number"
+            },
+            "observed_daily_usd": {
+              "title": "Observed Daily Usd",
+              "type": "number"
+            },
+            "deviation_pct": {
+              "title": "Deviation Pct",
+              "type": "number"
+            },
+            "estimated_monthly_impact_usd": {
+              "title": "Estimated Monthly Impact Usd",
+              "type": "number"
+            },
+            "severity": {
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ],
+              "title": "Severity",
+              "type": "string"
+            },
+            "suspected_root_cause": {
+              "title": "Suspected Root Cause",
+              "type": "string"
+            },
+            "recommended_action": {
+              "title": "Recommended Action",
+              "type": "string"
+            }
+          },
+          "required": [
+            "anomaly_id",
+            "service",
+            "sku_category",
+            "baseline_daily_usd",
+            "observed_daily_usd",
+            "deviation_pct",
+            "estimated_monthly_impact_usd",
+            "severity",
+            "suspected_root_cause",
+            "recommended_action"
+          ],
+          "title": "CostAnomalyItem",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "total_matching": {
+          "title": "Total Matching",
+          "type": "integer"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "total_estimated_monthly_impact_usd": {
+          "title": "Total Estimated Monthly Impact Usd",
+          "type": "number"
+        },
+        "anomalies": {
+          "items": {
+            "$ref": "#/$defs/CostAnomalyItem"
+          },
+          "title": "Anomalies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "total_matching",
+        "truncated",
+        "total_estimated_monthly_impact_usd",
+        "anomalies"
+      ],
+      "title": "DetectAnomaliesOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "check_regional_quota_utilization": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "description": "Synthetic GCP project ID.",
+          "maxLength": 63,
+          "minLength": 3,
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional region filter (e.g., 'us-central1', 'us-east1', 'global').",
+          "title": "Region"
+        },
+        "min_utilization_pct": {
+          "default": 0.0,
+          "description": "Only return quotas at or above this utilization percentage.",
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Min Utilization Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "project_id"
+      ],
+      "title": "QuotaCheckInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "QuotaMetricItem": {
+          "additionalProperties": false,
+          "properties": {
+            "region": {
+              "title": "Region",
+              "type": "string"
+            },
+            "service": {
+              "title": "Service",
+              "type": "string"
+            },
+            "metric": {
+              "title": "Metric",
+              "type": "string"
+            },
+            "current_usage": {
+              "title": "Current Usage",
+              "type": "integer"
+            },
+            "current_limit": {
+              "title": "Current Limit",
+              "type": "integer"
+            },
+            "utilization_pct": {
+              "title": "Utilization Pct",
+              "type": "number"
+            },
+            "headroom": {
+              "title": "Headroom",
+              "type": "integer"
+            },
+            "daily_growth_rate": {
+              "title": "Daily Growth Rate",
+              "type": "number"
+            },
+            "estimated_days_to_exhaustion": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Estimated Days To Exhaustion"
+            },
+            "health": {
+              "enum": [
+                "healthy",
+                "warning",
+                "critical"
+              ],
+              "title": "Health",
+              "type": "string"
+            }
+          },
+          "required": [
+            "region",
+            "service",
+            "metric",
+            "current_usage",
+            "current_limit",
+            "utilization_pct",
+            "headroom",
+            "daily_growth_rate",
+            "estimated_days_to_exhaustion",
+            "health"
+          ],
+          "title": "QuotaMetricItem",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "environment": {
+          "enum": [
+            "prod",
+            "staging",
+            "dev"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "total_matching": {
+          "title": "Total Matching",
+          "type": "integer"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "critical_count": {
+          "title": "Critical Count",
+          "type": "integer"
+        },
+        "quotas": {
+          "items": {
+            "$ref": "#/$defs/QuotaMetricItem"
+          },
+          "title": "Quotas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "environment",
+        "total_matching",
+        "truncated",
+        "critical_count",
+        "quotas"
+      ],
+      "title": "QuotaCheckOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "list_idle_compute_resources": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "description": "Synthetic GCP project ID.",
+          "maxLength": 63,
+          "minLength": 3,
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "min_monthly_savings_usd": {
+          "default": 0.0,
+          "description": "Minimum estimated monthly savings (USD) required to include a resource.",
+          "minimum": 0.0,
+          "title": "Min Monthly Savings Usd",
+          "type": "number"
+        }
+      },
+      "required": [
+        "project_id"
+      ],
+      "title": "IdleResourcesInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "IdleResourceItem": {
+          "additionalProperties": false,
+          "properties": {
+            "resource_id": {
+              "title": "Resource Id",
+              "type": "string"
+            },
+            "resource_type": {
+              "title": "Resource Type",
+              "type": "string"
+            },
+            "region": {
+              "title": "Region",
+              "type": "string"
+            },
+            "avg_cpu_pct_14d": {
+              "title": "Avg Cpu Pct 14D",
+              "type": "number"
+            },
+            "idle_days": {
+              "title": "Idle Days",
+              "type": "integer"
+            },
+            "estimated_monthly_savings_usd": {
+              "title": "Estimated Monthly Savings Usd",
+              "type": "number"
+            },
+            "protected": {
+              "title": "Protected",
+              "type": "boolean"
+            },
+            "protection_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Protection Reason"
+            }
+          },
+          "required": [
+            "resource_id",
+            "resource_type",
+            "region",
+            "avg_cpu_pct_14d",
+            "idle_days",
+            "estimated_monthly_savings_usd",
+            "protected"
+          ],
+          "title": "IdleResourceItem",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "total_matching": {
+          "title": "Total Matching",
+          "type": "integer"
+        },
+        "truncated": {
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "total_actionable_savings_usd": {
+          "title": "Total Actionable Savings Usd",
+          "type": "number"
+        },
+        "resources": {
+          "items": {
+            "$ref": "#/$defs/IdleResourceItem"
+          },
+          "title": "Resources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "total_matching",
+        "truncated",
+        "total_actionable_savings_usd",
+        "resources"
+      ],
+      "title": "IdleResourcesOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "create_budget_alert_rule": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "threshold_percent": {
+          "description": "Budget alert trigger percent (10-200).",
+          "maximum": 200,
+          "minimum": 10,
+          "title": "Threshold Percent",
+          "type": "integer"
+        },
+        "basis": {
+          "default": "actual",
+          "description": "Trigger on actual MTD spend or forecasted month-end spend.",
+          "enum": [
+            "actual",
+            "forecasted"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "channel": {
+          "default": "finops-slack",
+          "description": "Pre-registered notification channel alias (no raw PII).",
+          "enum": [
+            "finops-slack",
+            "pager-oncall",
+            "email-digest"
+          ],
+          "title": "Channel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "threshold_percent"
+      ],
+      "title": "CreateBudgetAlertInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "threshold_percent": {
+          "title": "Threshold Percent",
+          "type": "integer"
+        },
+        "basis": {
+          "enum": [
+            "actual",
+            "forecasted"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "channel": {
+          "title": "Channel",
+          "type": "string"
+        },
+        "already_existed": {
+          "title": "Already Existed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "rule_id",
+        "project_id",
+        "threshold_percent",
+        "basis",
+        "channel",
+        "already_existed"
+      ],
+      "title": "CreateBudgetAlertOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "submit_quota_increase_request": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "region": {
+          "maxLength": 32,
+          "minLength": 2,
+          "title": "Region",
+          "type": "string"
+        },
+        "metric": {
+          "description": "Quota metric, e.g. 'CPUS'.",
+          "maxLength": 64,
+          "minLength": 2,
+          "title": "Metric",
+          "type": "string"
+        },
+        "requested_limit": {
+          "description": "New desired quota limit.",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000,
+          "title": "Requested Limit",
+          "type": "integer"
+        },
+        "business_justification": {
+          "description": "Clear justification explaining demand driver and timeframe.",
+          "maxLength": 500,
+          "minLength": 15,
+          "title": "Business Justification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "region",
+        "metric",
+        "requested_limit",
+        "business_justification"
+      ],
+      "title": "SubmitQuotaIncreaseInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "region": {
+          "title": "Region",
+          "type": "string"
+        },
+        "metric": {
+          "title": "Metric",
+          "type": "string"
+        },
+        "previous_limit": {
+          "title": "Previous Limit",
+          "type": "integer"
+        },
+        "requested_limit": {
+          "title": "Requested Limit",
+          "type": "integer"
+        },
+        "increase_pct": {
+          "title": "Increase Pct",
+          "type": "number"
+        },
+        "approval_mode": {
+          "enum": [
+            "human_approved",
+            "auto_approved_low_risk"
+          ],
+          "title": "Approval Mode",
+          "type": "string"
+        },
+        "state": {
+          "const": "SUBMITTED",
+          "default": "SUBMITTED",
+          "title": "State",
+          "type": "string"
+        },
+        "simulated": {
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "request_id",
+        "project_id",
+        "region",
+        "metric",
+        "previous_limit",
+        "requested_limit",
+        "increase_pct",
+        "approval_mode"
+      ],
+      "title": "SubmitQuotaIncreaseOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "apply_budget_cap_adjustment": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "new_monthly_budget_usd": {
+          "description": "New monthly budget cap in USD.",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000.0,
+          "title": "New Monthly Budget Usd",
+          "type": "number"
+        },
+        "reason": {
+          "description": "Business justification and cost-center approval context.",
+          "maxLength": 500,
+          "minLength": 15,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "new_monthly_budget_usd",
+        "reason"
+      ],
+      "title": "ApplyBudgetCapInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "change_id": {
+          "title": "Change Id",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "previous_monthly_budget_usd": {
+          "title": "Previous Monthly Budget Usd",
+          "type": "number"
+        },
+        "new_monthly_budget_usd": {
+          "title": "New Monthly Budget Usd",
+          "type": "number"
+        },
+        "delta_usd": {
+          "title": "Delta Usd",
+          "type": "number"
+        },
+        "delta_pct": {
+          "title": "Delta Pct",
+          "type": "number"
+        },
+        "approval_mode": {
+          "const": "human_approved",
+          "default": "human_approved",
+          "title": "Approval Mode",
+          "type": "string"
+        },
+        "simulated": {
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "change_id",
+        "project_id",
+        "previous_monthly_budget_usd",
+        "new_monthly_budget_usd",
+        "delta_usd",
+        "delta_pct"
+      ],
+      "title": "ApplyBudgetCapOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "schedule_idle_resource_shutdown": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "resource_ids": {
+          "description": "One or more idle resource IDs to stop.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Resource Ids",
+          "type": "array"
+        },
+        "maintenance_window_utc": {
+          "default": "03:00-04:00 UTC",
+          "description": "Scheduled stop window in UTC.",
+          "maxLength": 64,
+          "minLength": 5,
+          "title": "Maintenance Window Utc",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 400,
+          "minLength": 10,
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "resource_ids",
+        "reason"
+      ],
+      "title": "ScheduleShutdownInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "schedule_id": {
+          "title": "Schedule Id",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "scheduled_resource_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Scheduled Resource Ids",
+          "type": "array"
+        },
+        "maintenance_window_utc": {
+          "title": "Maintenance Window Utc",
+          "type": "string"
+        },
+        "estimated_monthly_savings_usd": {
+          "title": "Estimated Monthly Savings Usd",
+          "type": "number"
+        },
+        "approval_mode": {
+          "enum": [
+            "human_approved",
+            "auto_approved_dev"
+          ],
+          "title": "Approval Mode",
+          "type": "string"
+        },
+        "simulated": {
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schedule_id",
+        "project_id",
+        "scheduled_resource_ids",
+        "maintenance_window_utc",
+        "estimated_monthly_savings_usd",
+        "approval_mode"
+      ],
+      "title": "ScheduleShutdownOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "record_escalation_ticket": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "pattern": "^[a-z][a-z0-9-]{2,62}$",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 140,
+          "minLength": 5,
+          "title": "Title",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 1000,
+          "minLength": 15,
+          "title": "Summary",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional caller key preventing duplicate tickets on retries.",
+          "title": "Idempotency Key"
+        }
+      },
+      "required": [
+        "project_id",
+        "severity",
+        "title",
+        "summary"
+      ],
+      "title": "EscalationTicketInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "ticket_id": {
+          "title": "Ticket Id",
+          "type": "string"
+        },
+        "project_id": {
+          "title": "Project Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "redacted_summary": {
+          "title": "Redacted Summary",
+          "type": "string"
+        },
+        "pii_redactions_applied": {
+          "title": "Pii Redactions Applied",
+          "type": "integer"
+        },
+        "webhook_secret_configured": {
+          "title": "Webhook Secret Configured",
+          "type": "boolean"
+        },
+        "deduplicated": {
+          "title": "Deduplicated",
+          "type": "boolean"
+        },
+        "simulated": {
+          "default": true,
+          "title": "Simulated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ticket_id",
+        "project_id",
+        "severity",
+        "title",
+        "redacted_summary",
+        "pii_redactions_applied",
+        "webhook_secret_configured",
+        "deduplicated"
+      ],
+      "title": "EscalationTicketOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "save_finops_preference": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "maxLength": 64,
+          "minLength": 2,
+          "pattern": "^[a-z0-9_.-]+$",
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        },
+        "scope": {
+          "default": "global",
+          "maxLength": 64,
+          "title": "Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "title": "SavePreferenceInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "scope": {
+          "title": "Scope",
+          "type": "string"
+        },
+        "stored_value": {
+          "title": "Stored Value",
+          "type": "string"
+        },
+        "pii_redactions_applied": {
+          "title": "Pii Redactions Applied",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "scope",
+        "stored_value",
+        "pii_redactions_applied"
+      ],
+      "title": "SavePreferenceOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  },
+  "search_finops_memory": {
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "maxLength": 200,
+          "minLength": 2,
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "SearchMemoryInput",
+      "type": "object"
+    },
+    "output": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "success",
+          "default": "success",
+          "title": "Status",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "match_count": {
+          "title": "Match Count",
+          "type": "integer"
+        },
+        "memories": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Memories",
+          "type": "array"
+        }
+      },
+      "required": [
+        "query",
+        "match_count",
+        "memories"
+      ],
+      "title": "SearchMemoryOutput",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "Structured, actionable error returned to the LLM for guided self-recovery.",
+      "properties": {
+        "status": {
+          "default": "error",
+          "enum": [
+            "error",
+            "blocked_by_policy"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Stable machine-readable error identifier.",
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "description": "Concise human-readable explanation of what failed.",
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Whether retrying with corrected arguments can succeed.",
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "suggested_action": {
+          "description": "Concrete next step the agent should take.",
+          "title": "Suggested Action",
+          "type": "string"
+        },
+        "suggested_tool": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Recommended follow-up tool to resolve the error.",
+          "title": "Suggested Tool"
+        },
+        "valid_options": {
+          "description": "Allowed identifiers/values when applicable.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Valid Options",
+          "type": "array"
+        },
+        "example_args": {
+          "additionalProperties": true,
+          "description": "Example valid argument dictionary for retry.",
+          "title": "Example Args",
+          "type": "object"
+        }
+      },
+      "required": [
+        "error_code",
+        "message",
+        "retryable",
+        "suggested_action"
+      ],
+      "title": "ToolErrorResponse",
+      "type": "object"
+    }
+  }
+}

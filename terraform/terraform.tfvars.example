@@ -1,0 +1,9 @@
+project_id         = "your-gcp-project-id"
+region             = "us-central1"
+vertex_ai_location = "global"
+environment        = "staging"
+fast_model         = "gemini-3.8-flash"
+reasoning_model    = "gemini-3.1-pro-preview"
+enable_cloud_sql   = false
+enable_cloud_run   = false
+github_repository  = "" # e.g., "your-github-user/cloud-finops-quota-agent"

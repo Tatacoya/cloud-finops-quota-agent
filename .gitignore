@@ -1,0 +1,53 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments & local lockfiles
+.venv/
+venv/
+uv.lock
+
+# Environment files & secrets (never commit credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+*credentials*.json
+
+# Local runtime state & databases
+*.db
+*.sqlite
+*.sqlite3
+.adk/
+data/runtime/
+logs/
+
+# Test & linter caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Terraform local state & secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!terraform.tfvars.example
+crash.log
+.terraformrc
+terraform.rc
+
+# Deployment metadata with project-specific IDs
+deployment_metadata.json
+
+# OS / IDE files
+.DS_Store
+.idea/
+.vscode/

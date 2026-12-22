@@ -1,0 +1,18 @@
+# Manifest for Google Cloud Agents CLI (`google-agents-cli`).
+# See docs/deployment.md for full deployment and verification commands.
+name: cloud-finops-quota-agent
+description: Synthetic enterprise multi-agent Cloud FinOps & Quota Guardian (ADK-Python).
+framework: adk_python
+agent_directory: finops_agent
+entrypoint: finops_agent.agent:app
+deployment_target: agent_runtime
+python_version: "3.13"
+env:
+  FINOPS_ENV: staging
+  GOOGLE_GENAI_USE_VERTEXAI: "True"
+  GOOGLE_CLOUD_LOCATION: global
+  FINOPS_RESOURCE_REGION: us-central1
+  FINOPS_FAST_MODEL: gemini-3.8-flash
+  FINOPS_REASONING_MODEL: gemini-3.1-pro-preview
+  FINOPS_TRACE_EXPORTER: cloud_trace
+  FINOPS_SECRET_BACKEND: secret_manager

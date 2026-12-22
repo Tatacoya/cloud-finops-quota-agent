@@ -1,0 +1,157 @@
+name: CI/CD — FinOps & Quota Guardian
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_live_eval:
+        description: "Run live Vertex AI ADK AgentEvaluator (requires WIF vars)"
+        type: boolean
+        default: false
+      deploy_staging:
+        description: "Deploy to staging via agents-cli (requires WIF vars)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test-eval:
+    name: Lint, Unit Tests, Golden Eval & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.14.0"
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --dev
+
+      - name: Run repository hygiene & secret scan
+        run: uv run python scripts/check_hygiene.py
+
+      - name: Lint with Ruff
+        run: uv run ruff check finops_agent tests eval scripts
+
+      - name: Check formatting with Ruff
+        run: uv run ruff format --check finops_agent tests eval scripts
+
+      - name: Run pytest suite
+        run: uv run pytest -v
+
+      - name: Run offline golden-dataset evaluation gate
+        run: uv run python eval/run_eval.py --mode offline --min-pass-rate 1.0 --output /tmp/eval_report.json
+
+      - name: Upload evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-eval-report
+          path: /tmp/eval_report.json
+
+  terraform-validate:
+    name: Terraform Format & Validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize Terraform (no backend)
+        run: terraform init -backend=false
+
+      - name: Validate Terraform configuration
+        run: terraform validate
+
+  live-eval:
+    name: Live ADK Evaluation (Vertex AI)
+    needs: [lint-test-eval]
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.run_live_eval == true &&
+      vars.GCP_PROJECT_ID != '' &&
+      vars.GCP_WIF_PROVIDER != '' &&
+      vars.GCP_SERVICE_ACCOUNT != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.14.0"
+      - run: uv sync --dev
+      - name: Execute live ADK AgentEvaluator
+        env:
+          GOOGLE_GENAI_USE_VERTEXAI: "True"
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: "global"
+        run: uv run python eval/run_eval.py --mode live --num-runs 1
+
+  deploy-staging:
+    name: Deploy Staging (Terraform + agents-cli)
+    needs: [lint-test-eval, terraform-validate]
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      inputs.deploy_staging == true &&
+      vars.GCP_PROJECT_ID != '' &&
+      vars.GCP_WIF_PROVIDER != '' &&
+      vars.GCP_SERVICE_ACCOUNT != ''
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: Terraform plan
+        working-directory: terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.14.0"
+      - name: Deploy agent to Agent Runtime via agents-cli
+        env:
+          GOOGLE_GENAI_USE_VERTEXAI: "True"
+          GOOGLE_CLOUD_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+          GOOGLE_CLOUD_LOCATION: "global"
+        run: |
+          uv tool install google-agents-cli --upgrade
+          agents-cli deploy
